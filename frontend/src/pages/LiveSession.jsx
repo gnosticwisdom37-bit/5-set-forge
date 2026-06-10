@@ -12,6 +12,7 @@ import {
 import { Minus, Plus, ChevronRight, Pause, Play, X, Check } from "lucide-react";
 import { toast } from "sonner";
 import { notifyAchievements } from "../components/AchievementToast";
+import { playRestEnd, playSetComplete, primeAudio } from "../lib/feedback";
 
 const formatTime = (s) => {
   const m = Math.floor(s / 60);
@@ -52,6 +53,10 @@ export default function LiveSession() {
           if (r <= 1) {
             clearInterval(intervalRef.current);
             setResting(false);
+            playRestEnd({
+              sound: settings?.sound_enabled !== false,
+              vibrate: settings?.vibration_enabled !== false,
+            });
             return 0;
           }
           return r - 1;
@@ -59,7 +64,7 @@ export default function LiveSession() {
       }, 1000);
     }
     return () => clearInterval(intervalRef.current);
-  }, [resting, restPaused]);
+  }, [resting, restPaused, settings]);
 
   if (!settings || exercise === null) {
     return <div className="p-8 text-muted-foreground">Loading…</div>;
@@ -78,6 +83,11 @@ export default function LiveSession() {
   };
 
   const completeSet = () => {
+    primeAudio();
+    playSetComplete({
+      sound: settings?.sound_enabled !== false,
+      vibrate: settings?.vibration_enabled !== false,
+    });
     const newLog = [...setsLog, reps];
     setSetsLog(newLog);
     if (newLog.length >= 5) {

@@ -56,6 +56,8 @@ class Settings(BaseModel):
         default_factory=lambda: ["chins", "pushups", "squats", "chins", "pushups", "squats", "rest"]
     )
     theme: Literal["royal_forge", "ironwood"] = "royal_forge"
+    sound_enabled: bool = True
+    vibration_enabled: bool = True
     # current consecutive perfect-session counters per exercise
     chins_streak: int = 0
     pushups_streak: int = 0
@@ -74,6 +76,8 @@ class SettingsUpdate(BaseModel):
     cycle_start_date: Optional[str] = None
     cycle_map: Optional[List[ExerciseType]] = None
     theme: Optional[Literal["royal_forge", "ironwood"]] = None
+    sound_enabled: Optional[bool] = None
+    vibration_enabled: Optional[bool] = None
 
 
 class Session(BaseModel):
@@ -93,6 +97,12 @@ class SessionCreate(BaseModel):
     exercise: ExerciseType
     sets: List[int] = Field(default_factory=list)
     notes: Optional[str] = ""
+
+
+class SessionUpdate(BaseModel):
+    date: Optional[str] = None
+    sets: Optional[List[int]] = None
+    notes: Optional[str] = None
 
 
 class Achievement(BaseModel):
@@ -309,6 +319,20 @@ async def create_session(payload: SessionCreate):
                 break
 
     return {"session": session.model_dump(), "unlocked": [a.model_dump() for a in unlocked]}
+
+
+@api_router.put("/sessions/{session_id}", response_model=Session)
+async def update_session(session_id: str, patch: SessionUpdate):
+    existing = await db.sessions.find_one({"id": session_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(404, "Session not found")
+    updates = {k: v for k, v in patch.model_dump().items() if v is not None}
+    if "sets" in updates:
+        updates["total"] = sum(updates["sets"])
+    if updates:
+        await db.sessions.update_one({"id": session_id}, {"$set": updates})
+        existing.update(updates)
+    return Session(**existing)
 
 
 @api_router.delete("/sessions/{session_id}")

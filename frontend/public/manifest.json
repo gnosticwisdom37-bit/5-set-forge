@@ -1,0 +1,26 @@
+{
+  "short_name": "5-Set Forge",
+  "name": "5-Set Forge — Strength Tracker",
+  "description": "Old-school 5×5 / 5×10 progression tracker with achievements, charts and dual dark themes.",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1a0f1f",
+  "background_color": "#16101c",
+  "categories": ["fitness", "health", "lifestyle"]
+}

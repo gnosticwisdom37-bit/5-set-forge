@@ -225,3 +225,86 @@ class TestStatsExport:
         chin_rows = [r for r in rows[1:] if r[1] == "chins"]
         assert chin_rows
         assert chin_rows[0][8] == "16"  # total
+
+
+
+# ---------- New feature tests: PUT session + sound/vibration --------
+
+class TestUpdateSession:
+    def test_update_sets_recomputes_total(self, client):
+        r = client.post(f"{API}/sessions", json={"date": today(), "exercise": "chins", "sets": [3, 3, 3, 3, 3]})
+        sid = r.json()["session"]["id"]
+        original_target = r.json()["session"]["target"]
+        # Update sets
+        upd = client.put(f"{API}/sessions/{sid}", json={"sets": [4, 4, 4, 4, 4], "notes": "edited"})
+        assert upd.status_code == 200
+        body = upd.json()
+        assert body["sets"] == [4, 4, 4, 4, 4]
+        assert body["total"] == 20  # recomputed
+        assert body["notes"] == "edited"
+        # untouched fields preserved
+        assert body["exercise"] == "chins"
+        assert body["target"] == original_target
+
+        # GET to verify persistence
+        listed = client.get(f"{API}/sessions").json()
+        match = [s for s in listed if s["id"] == sid][0]
+        assert match["sets"] == [4, 4, 4, 4, 4]
+        assert match["total"] == 20
+        assert match["notes"] == "edited"
+
+    def test_update_date_only(self, client):
+        r = client.post(f"{API}/sessions", json={"date": today(), "exercise": "pushups", "sets": [5, 5, 5, 5, 5]})
+        sid = r.json()["session"]["id"]
+        new_date = (datetime.now(timezone.utc).date() - timedelta(days=3)).isoformat()
+        upd = client.put(f"{API}/sessions/{sid}", json={"date": new_date})
+        assert upd.status_code == 200
+        body = upd.json()
+        assert body["date"] == new_date
+        # total unchanged
+        assert body["total"] == 25
+        assert body["sets"] == [5, 5, 5, 5, 5]
+
+    def test_update_404(self, client):
+        r = client.put(f"{API}/sessions/nonexistent-id-xyz", json={"notes": "x"})
+        assert r.status_code == 404
+
+
+class TestSoundVibrationSettings:
+    def test_defaults_present(self, client):
+        # POST /reset preserves settings; ensure fields exist with bool type
+        d = client.get(f"{API}/settings").json()
+        assert "sound_enabled" in d
+        assert "vibration_enabled" in d
+        assert isinstance(d["sound_enabled"], bool)
+        assert isinstance(d["vibration_enabled"], bool)
+
+    def test_toggle_sound_only(self, client):
+        # set to False
+        r = client.put(f"{API}/settings", json={"sound_enabled": False})
+        assert r.status_code == 200
+        d = r.json()
+        assert d["sound_enabled"] is False
+        # vibration untouched
+        d2 = client.get(f"{API}/settings").json()
+        assert d2["sound_enabled"] is False
+        # round-trip back
+        r3 = client.put(f"{API}/settings", json={"sound_enabled": True})
+        assert r3.json()["sound_enabled"] is True
+
+    def test_toggle_vibration_only(self, client):
+        r = client.put(f"{API}/settings", json={"vibration_enabled": False})
+        assert r.status_code == 200
+        assert r.json()["vibration_enabled"] is False
+        d2 = client.get(f"{API}/settings").json()
+        assert d2["vibration_enabled"] is False
+        # sound_enabled should be unaffected
+        assert "sound_enabled" in d2
+
+    def test_reset_preserves_settings(self, client):
+        client.put(f"{API}/settings", json={"sound_enabled": False, "vibration_enabled": False, "chins_base": 9})
+        client.post(f"{API}/reset")
+        d = client.get(f"{API}/settings").json()
+        assert d["sound_enabled"] is False
+        assert d["vibration_enabled"] is False
+        assert d["chins_base"] == 9

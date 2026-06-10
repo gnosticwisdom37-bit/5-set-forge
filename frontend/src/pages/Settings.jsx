@@ -3,7 +3,7 @@ import { fetchSettings, updateSettings } from "../lib/api";
 import { EXERCISES, EXERCISE_LABEL } from "../lib/workout";
 import { toast } from "sonner";
 import ThemeToggle from "../components/ThemeToggle";
-import { Save } from "lucide-react";
+import { Save, Volume2, Vibrate } from "lucide-react";
 
 const SLOT_OPTIONS = [
   { value: "chins", label: "Chins" },
@@ -56,6 +56,8 @@ export default function Settings() {
         default_rest: s.default_rest,
         cycle_start_date: s.cycle_start_date,
         cycle_map: s.cycle_map,
+        sound_enabled: s.sound_enabled,
+        vibration_enabled: s.vibration_enabled,
       });
       setS(updated);
       toast.success("Settings saved");
@@ -74,6 +76,51 @@ export default function Settings() {
         <h2 className="font-display text-xl tracking-wide mb-1">Appearance</h2>
         <p className="text-xs text-muted-foreground mb-4">Two crafted dark themes. Switch any time.</p>
         <ThemeToggle />
+      </section>
+
+      <section className="surface p-6">
+        <h2 className="font-display text-xl tracking-wide mb-1">Cues</h2>
+        <p className="text-xs text-muted-foreground mb-4">Audio and haptics during a live session.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-testid="toggle-sound"
+            onClick={() => patch({ sound_enabled: !s.sound_enabled })}
+            className={`flex items-center justify-between p-4 border transition-colors ${
+              s.sound_enabled
+                ? "bg-primary/10 border-primary text-foreground"
+                : "bg-surface border-border text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Volume2 size={18} />
+              <div className="text-left">
+                <div className="font-display tracking-wide uppercase text-sm">Sound</div>
+                <div className="text-[11px] text-muted-foreground">Beep when rest ends</div>
+              </div>
+            </div>
+            <span className="mono text-xs">{s.sound_enabled ? "ON" : "OFF"}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="toggle-vibration"
+            onClick={() => patch({ vibration_enabled: !s.vibration_enabled })}
+            className={`flex items-center justify-between p-4 border transition-colors ${
+              s.vibration_enabled
+                ? "bg-primary/10 border-primary text-foreground"
+                : "bg-surface border-border text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Vibrate size={18} />
+              <div className="text-left">
+                <div className="font-display tracking-wide uppercase text-sm">Vibration</div>
+                <div className="text-[11px] text-muted-foreground">Buzz on rest end (mobile)</div>
+              </div>
+            </div>
+            <span className="mono text-xs">{s.vibration_enabled ? "ON" : "OFF"}</span>
+          </button>
+        </div>
       </section>
 
       <section className="surface p-6 space-y-5">

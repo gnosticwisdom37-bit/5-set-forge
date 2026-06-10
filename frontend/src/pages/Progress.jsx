@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchSessions, fetchSettings, deleteSession, exportCsvUrl } from "../lib/api";
+import { fetchSessions, fetchSettings, deleteSession, updateSession, exportCsvUrl } from "../lib/api";
 import { EXERCISE_LABEL, EXERCISES } from "../lib/workout";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
   BarChart, Bar, Cell,
 } from "recharts";
-import { Download, Trash2 } from "lucide-react";
+import { Download, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import EditSessionDialog from "../components/EditSessionDialog";
 
 const COLORS = {
   chins: "hsl(var(--chart-1))",
@@ -71,6 +72,7 @@ export default function Progress() {
   const [sessions, setSessions] = useState([]);
   const [settings, setSettings] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [editing, setEditing] = useState(null);
 
   const load = () => Promise.all([fetchSessions(), fetchSettings()]).then(([s, st]) => { setSessions(s); setSettings(st); });
   useEffect(() => { load(); }, []);
@@ -102,6 +104,14 @@ export default function Progress() {
     await deleteSession(id);
     await load();
     toast.success("Session removed");
+  };
+
+  const handleEditSave = async (patch) => {
+    if (!editing) return;
+    await updateSession(editing.id, patch);
+    setEditing(null);
+    await load();
+    toast.success("Session updated");
   };
 
   return (
@@ -248,13 +258,24 @@ export default function Progress() {
                   <td className="p-3 mono tabular text-right">{s.total || 0}</td>
                   <td className="p-3 mono tabular text-right hidden sm:table-cell">{s.target ? `5×${s.target}` : "—"}</td>
                   <td className="p-3 text-right">
-                    <button
-                      onClick={() => handleDelete(s.id)}
-                      data-testid={`delete-${s.id}`}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    <div className="inline-flex items-center gap-3">
+                      <button
+                        onClick={() => setEditing(s)}
+                        data-testid={`edit-${s.id}`}
+                        className="text-muted-foreground hover:text-primary"
+                        title="Edit session"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(s.id)}
+                        data-testid={`delete-${s.id}`}
+                        className="text-muted-foreground hover:text-destructive"
+                        title="Delete session"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -262,6 +283,7 @@ export default function Progress() {
           </table>
         </div>
       </section>
+      <EditSessionDialog key={editing?.id || "none"} session={editing} onClose={() => setEditing(null)} onSave={handleEditSave} />
     </div>
   );
 }

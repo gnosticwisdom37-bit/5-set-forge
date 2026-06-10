@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "./lib/theme";
 import Layout from "./components/Layout";
+import InstallPrompt from "./components/InstallPrompt";
 import Dashboard from "./pages/Dashboard";
 import LiveSession from "./pages/LiveSession";
 import Progress from "./pages/Progress";
@@ -30,6 +31,7 @@ function App() {
           classNames: { toast: "" },
         }}
       />
+      <InstallPrompt />
     </ThemeProvider>
   );
 }

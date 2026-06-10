@@ -10,6 +10,7 @@ export const updateSettings = (patch) => api.put("/settings", patch).then((r) =>
 export const fetchSessions = (exercise) =>
   api.get("/sessions", { params: exercise ? { exercise } : {} }).then((r) => r.data);
 export const createSession = (payload) => api.post("/sessions", payload).then((r) => r.data);
+export const updateSession = (id, patch) => api.put(`/sessions/${id}`, patch).then((r) => r.data);
 export const deleteSession = (id) => api.delete(`/sessions/${id}`).then((r) => r.data);
 export const fetchAchievements = () => api.get("/achievements").then((r) => r.data);
 export const fetchStats = () => api.get("/stats").then((r) => r.data);

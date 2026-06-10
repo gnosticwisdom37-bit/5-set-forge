@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchAchievements } from "../lib/api";
-import { Trophy, Sparkles, Award, Flame, Zap, Share2 } from "lucide-react";
+import { Trophy, Sparkles, Award, Flame, Zap, Share2, Download } from "lucide-react";
 import { EXERCISE_LABEL } from "../lib/workout";
 import { toast } from "sonner";
+import { toPng } from "html-to-image";
 
 const TYPE_META = {
   level_up:        { Icon: Sparkles, label: "LEVEL UP" },
@@ -27,6 +28,27 @@ function ShareCard({ ach }) {
     }
   };
 
+  const handleDownload = async () => {
+    if (!cardRef.current) return;
+    try {
+      const dataUrl = await toPng(cardRef.current, {
+        pixelRatio: 3,
+        cacheBust: true,
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--background")
+          ? `hsl(${getComputedStyle(document.documentElement).getPropertyValue("--background")})`
+          : undefined,
+      });
+      const link = document.createElement("a");
+      const safeTitle = ach.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+      link.download = `5-set-forge-${safeTitle}.png`;
+      link.href = dataUrl;
+      link.click();
+      toast.success("Card downloaded");
+    } catch (e) {
+      toast.error("Download failed");
+    }
+  };
+
   return (
     <div
       ref={cardRef}
@@ -47,14 +69,24 @@ function ShareCard({ ach }) {
       <div className="relative">
         <div className="flex items-center justify-between">
           <div className="text-[10px] tracking-[0.3em] text-muted-foreground">{Meta.label}</div>
-          <button
-            onClick={handleCopy}
-            data-testid={`share-${ach.id}`}
-            className="text-muted-foreground hover:text-foreground"
-            title="Share / copy"
-          >
-            <Share2 size={14} />
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleDownload}
+              data-testid={`download-${ach.id}`}
+              className="text-muted-foreground hover:text-foreground"
+              title="Download PNG"
+            >
+              <Download size={14} />
+            </button>
+            <button
+              onClick={handleCopy}
+              data-testid={`share-${ach.id}`}
+              className="text-muted-foreground hover:text-foreground"
+              title="Copy text"
+            >
+              <Share2 size={14} />
+            </button>
+          </div>
         </div>
         <div className="mt-3 flex items-start gap-3">
           <div className="w-12 h-12 grid place-items-center bg-primary text-primary-foreground glow-primary">
