@@ -53,3 +53,14 @@ theme switching between Purple/Gold (Royal Forge) and Teal/Chocolate Brown (Iron
 ### P3
 - Optional auth + multi-user (Emergent Google Auth).
 - Apple Health / Google Fit sync.
+
+## Update — Iteration 2 (2026-06-10)
+**P1 items shipped:**
+- Achievement cards: Download as high-DPI PNG via `html-to-image` (in addition to copy-to-clipboard share).
+- Edit past session: pencil icon in Progress table opens a dialog letting you correct date / sets / notes. Backend PUT `/api/sessions/{id}` recomputes total.
+- Rest-timer cues: beep (Web Audio) + vibration when rest ends and when a set is completed. New toggles in Settings → "Cues" persisted to backend.
+
+**P2 items shipped:**
+- PWA installable: `manifest.json`, SVG icons (any + maskable), service worker (`/sw.js`) with network-first nav / cache-first assets / never caches `/api`. In-app install prompt banner with dismiss-persistence. Works offline once cached.
+
+**Test results:** 20/20 backend pytest cases pass; full Playwright e2e on the four new flows pass.

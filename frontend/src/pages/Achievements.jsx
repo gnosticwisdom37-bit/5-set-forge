@@ -34,6 +34,7 @@ function ShareCard({ ach }) {
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 3,
         cacheBust: true,
+        skipFonts: true,
         backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--background")
           ? `hsl(${getComputedStyle(document.documentElement).getPropertyValue("--background")})`
           : undefined,
