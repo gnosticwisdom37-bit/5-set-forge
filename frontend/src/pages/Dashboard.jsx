@@ -65,7 +65,7 @@ export default function Dashboard() {
             </div>
             {todayTarget !== null && (
               <div className="text-muted-foreground text-sm">
-                Target <span className="mono text-foreground">5 × {todayTarget}</span>
+                Target <span className="mono text-foreground">{todayTarget} × 5</span>
               </div>
             )}
           </div>
@@ -112,7 +112,7 @@ export default function Dashboard() {
             <Stat
               key={ex}
               label={`${EXERCISE_LABEL[ex].toUpperCase()} TARGET`}
-              value={`5×${stats.per_exercise[ex].current_target}`}
+              value={`${stats.per_exercise[ex].current_target}×5`}
               hint={`PR ${stats.per_exercise[ex].best_total || 0} reps`}
             />
           ))}
@@ -157,7 +157,7 @@ export default function Dashboard() {
                   <Dumbbell size={16} className="text-muted-foreground" />
                 </div>
                 <div className="mt-4 flex items-end gap-3">
-                  <div className="mono text-4xl tabular">5×{stat.current_target}</div>
+                  <div className="mono text-4xl tabular">{stat.current_target}×5</div>
                   <div className="text-xs text-muted-foreground pb-1.5">current target</div>
                 </div>
                 <div className="mt-5 space-y-2">

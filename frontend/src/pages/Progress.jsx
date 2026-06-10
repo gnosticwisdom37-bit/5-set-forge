@@ -186,7 +186,7 @@ export default function Progress() {
           {lastSession ? (
             <>
               <div className="font-display text-xl tracking-wide mb-3">
-                {EXERCISE_LABEL[lastSession.exercise]} · {lastSession.date} · 5×{lastSession.target}
+                {EXERCISE_LABEL[lastSession.exercise]} · {lastSession.date} · {lastSession.target}×5
               </div>
               <div className="h-52" data-testid="set-bar-chart">
                 <ResponsiveContainer>
@@ -256,7 +256,7 @@ export default function Progress() {
                   <td className="p-3 font-display tracking-wide uppercase">{EXERCISE_LABEL[s.exercise]}</td>
                   <td className="p-3 mono tabular hidden sm:table-cell">{(s.sets || []).join(", ") || "—"}</td>
                   <td className="p-3 mono tabular text-right">{s.total || 0}</td>
-                  <td className="p-3 mono tabular text-right hidden sm:table-cell">{s.target ? `5×${s.target}` : "—"}</td>
+                  <td className="p-3 mono tabular text-right hidden sm:table-cell">{s.target ? `${s.target}×5` : "—"}</td>
                   <td className="p-3 text-right">
                     <div className="inline-flex items-center gap-3">
                       <button

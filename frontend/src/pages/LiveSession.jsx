@@ -196,7 +196,7 @@ export default function LiveSession() {
         <div className="surface p-8 animate-fade-up" data-testid="session-summary">
           <div className="text-[11px] tracking-[0.4em] text-muted-foreground">SESSION COMPLETE</div>
           <h2 className="font-display text-5xl mt-2">
-            {perfect ? <span className="shimmer-text">PERFECT 5×{target}</span> : `Locked In`}
+            {perfect ? <span className="shimmer-text">PERFECT {target}×5</span> : `Locked In`}
           </h2>
           <div className="mt-6 grid grid-cols-5 gap-2">
             {setsLog.map((s, i) => (
@@ -209,7 +209,7 @@ export default function LiveSession() {
           <div className="mt-6 flex items-baseline gap-3">
             <div className="text-[11px] tracking-[0.4em] text-muted-foreground">TOTAL</div>
             <div className="mono tabular text-4xl">{total}</div>
-            <div className="text-muted-foreground text-sm">reps · target 5×{target}</div>
+            <div className="text-muted-foreground text-sm">reps · target {target}×5</div>
           </div>
           <textarea
             data-testid="session-notes-input"
@@ -248,7 +248,7 @@ export default function LiveSession() {
             <div className={`mono tabular text-[7rem] sm:text-[9rem] leading-none my-2 ${resting ? "opacity-40" : ""}`}>
               {reps}
             </div>
-            <div className="text-xs text-muted-foreground">Target this session: 5 × {target}</div>
+            <div className="text-xs text-muted-foreground">Target this session: {target} × 5 ({target} reps × 5 sets)</div>
 
             <div className="mt-6 grid grid-cols-3 gap-3 w-full max-w-sm">
               <button

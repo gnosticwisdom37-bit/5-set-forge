@@ -267,7 +267,7 @@ async def create_session(payload: SessionCreate):
                     Achievement(
                         type="perfect_session",
                         exercise=exercise,
-                        title=f"Perfect 5×{target} — {exercise.title()}",
+                        title=f"Perfect {target}×5 — {exercise.title()}",
                         description=f"Five clean sets at {target} reps. Iron discipline.",
                         value=target,
                     )
@@ -283,8 +283,8 @@ async def create_session(payload: SessionCreate):
                         Achievement(
                             type="level_up",
                             exercise=exercise,
-                            title=f"Level Up — {exercise.title()} → 5×{new_target}",
-                            description=f"Target raised from {target} to {new_target} reps. Welcome to the new tier.",
+                            title=f"Level Up — {exercise.title()} → {new_target}×5",
+                            description=f"Target raised from {target} to {new_target} reps per set. Welcome to the new tier.",
                             value=new_target,
                         )
                     )

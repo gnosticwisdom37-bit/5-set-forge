@@ -46,7 +46,7 @@ export default function EditSessionDialog({ session, onClose, onSave }) {
         </button>
         <div className="text-[10px] tracking-[0.3em] text-muted-foreground">EDIT SESSION</div>
         <div className="font-display text-2xl tracking-wide mt-1">
-          {EXERCISE_LABEL[session.exercise]} · 5×{session.target}
+          {EXERCISE_LABEL[session.exercise]} · {session.target}×5
         </div>
 
         <label className="block mt-5">
