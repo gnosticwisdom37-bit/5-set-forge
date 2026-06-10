@@ -97,6 +97,7 @@ class SessionCreate(BaseModel):
     exercise: ExerciseType
     sets: List[int] = Field(default_factory=list)
     notes: Optional[str] = ""
+    target: Optional[int] = None  # explicit override for backfilling past sessions
 
 
 class SessionUpdate(BaseModel):
@@ -205,7 +206,10 @@ async def list_sessions(exercise: Optional[str] = None, limit: int = 500):
 async def create_session(payload: SessionCreate):
     settings = await get_settings_doc()
     exercise = payload.exercise
-    target = base_for(settings, exercise) if exercise in EXERCISES else 0
+    if payload.target is not None and exercise in EXERCISES:
+        target = payload.target
+    else:
+        target = base_for(settings, exercise) if exercise in EXERCISES else 0
     sets = payload.sets if exercise in EXERCISES else []
     total = sum(sets)
 

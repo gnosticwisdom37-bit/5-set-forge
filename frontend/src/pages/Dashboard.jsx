@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchSettings, fetchStats } from "../lib/api";
+import { fetchSettings, fetchStats, createSession } from "../lib/api";
 import { EXERCISE_LABEL, todayExerciseFrom, cycleDayIndex, baseFor, todayIso } from "../lib/workout";
-import { Activity, Flame, Trophy, Calendar, ChevronRight, Dumbbell } from "lucide-react";
+import { Activity, Flame, Trophy, Calendar, ChevronRight, Dumbbell, History } from "lucide-react";
+import LogPastWorkoutDialog from "../components/LogPastWorkoutDialog";
+import { notifyAchievements } from "../components/AchievementToast";
+import { toast } from "sonner";
 
 const HERO = "https://images.unsplash.com/photo-1547919307-1ecb10702e6f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHwyfHxmaXRuZXNzJTIwYXBwJTIwZ3ltJTIwaXJvbiUyMHBsYXRlc3xlbnwwfHx8fDE3ODExMDc4MjR8MA&ixlib=rb-4.1.0&q=85";
 
@@ -17,14 +20,30 @@ const Stat = ({ label, value, hint, accent = false }) => (
 export default function Dashboard() {
   const [settings, setSettings] = useState(null);
   const [stats, setStats] = useState(null);
+  const [logOpen, setLogOpen] = useState(false);
   const nav = useNavigate();
 
-  useEffect(() => {
-    Promise.all([fetchSettings(), fetchStats()]).then(([s, st]) => {
-      setSettings(s);
-      setStats(st);
-    });
-  }, []);
+  const reload = () => Promise.all([fetchSettings(), fetchStats()]).then(([s, st]) => {
+    setSettings(s); setStats(st);
+  });
+
+  useEffect(() => { reload(); }, []);
+
+  const handleLogPast = async (payload) => {
+    try {
+      const res = await createSession(payload);
+      const count = res?.unlocked?.length || 0;
+      if (count <= 1) {
+        notifyAchievements(res.unlocked || []);
+      } else {
+        toast.success(`Logged · ${count} achievements unlocked`);
+      }
+      setLogOpen(false);
+      await reload();
+    } catch (e) {
+      toast.error("Failed to save session");
+    }
+  };
 
   if (!settings || !stats) {
     return <div className="p-8 text-muted-foreground">Loading…</div>;
@@ -94,6 +113,14 @@ export default function Dashboard() {
             >
               View Progress <ChevronRight size={16} />
             </Link>
+            <button
+              type="button"
+              data-testid="log-past-open-btn"
+              onClick={() => setLogOpen(true)}
+              className="inline-flex items-center gap-2 border border-border px-6 py-3 font-display tracking-wider uppercase hover:bg-surface-hover transition-colors"
+            >
+              <History size={16} /> Log Past Workout
+            </button>
           </div>
         </div>
       </div>
@@ -180,6 +207,12 @@ export default function Dashboard() {
           })}
         </section>
       </div>
+      <LogPastWorkoutDialog
+        open={logOpen}
+        onClose={() => setLogOpen(false)}
+        onSave={handleLogPast}
+        settings={settings}
+      />
     </div>
   );
 }

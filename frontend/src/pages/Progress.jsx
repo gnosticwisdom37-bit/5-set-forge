@@ -5,9 +5,12 @@ import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
   BarChart, Bar, Cell,
 } from "recharts";
-import { Download, Trash2, Pencil } from "lucide-react";
+import { Download, Trash2, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import EditSessionDialog from "../components/EditSessionDialog";
+import LogPastWorkoutDialog from "../components/LogPastWorkoutDialog";
+import { createSession } from "../lib/api";
+import { notifyAchievements } from "../components/AchievementToast";
 
 const COLORS = {
   chins: "hsl(var(--chart-1))",
@@ -73,6 +76,7 @@ export default function Progress() {
   const [settings, setSettings] = useState(null);
   const [filter, setFilter] = useState("all");
   const [editing, setEditing] = useState(null);
+  const [logOpen, setLogOpen] = useState(false);
 
   const load = () => Promise.all([fetchSessions(), fetchSettings()]).then(([s, st]) => { setSessions(s); setSettings(st); });
   useEffect(() => { load(); }, []);
@@ -114,19 +118,42 @@ export default function Progress() {
     toast.success("Session updated");
   };
 
+  const handleLogPast = async (payload) => {
+    try {
+      const res = await createSession(payload);
+      const count = res?.unlocked?.length || 0;
+      if (count <= 1) notifyAchievements(res.unlocked || []);
+      else toast.success(`Logged · ${count} achievements unlocked`);
+      setLogOpen(false);
+      await load();
+    } catch (e) {
+      toast.error("Failed to save");
+    }
+  };
+
   return (
     <div className="px-6 lg:px-12 py-8 max-w-6xl space-y-10" data-testid="progress-page">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <h1 className="font-display text-4xl tracking-wide">Progress</h1>
-        <a
-          href={exportCsvUrl()}
-          target="_blank"
-          rel="noreferrer"
-          data-testid="export-csv-link"
-          className="inline-flex items-center gap-2 surface px-4 py-2 text-xs font-display tracking-widest uppercase hover:bg-surface-hover"
-        >
-          <Download size={14} /> Export CSV
-        </a>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLogOpen(true)}
+            data-testid="log-past-open-progress-btn"
+            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 text-xs font-display tracking-widest uppercase hover:bg-primary-hover"
+          >
+            <Plus size={14} /> Log Past
+          </button>
+          <a
+            href={exportCsvUrl()}
+            target="_blank"
+            rel="noreferrer"
+            data-testid="export-csv-link"
+            className="inline-flex items-center gap-2 surface px-4 py-2 text-xs font-display tracking-widest uppercase hover:bg-surface-hover"
+          >
+            <Download size={14} /> Export CSV
+          </a>
+        </div>
       </div>
 
       {/* Filter */}
@@ -284,6 +311,7 @@ export default function Progress() {
         </div>
       </section>
       <EditSessionDialog key={editing?.id || "none"} session={editing} onClose={() => setEditing(null)} onSave={handleEditSave} />
+      <LogPastWorkoutDialog open={logOpen} onClose={() => setLogOpen(false)} onSave={handleLogPast} settings={settings} />
     </div>
   );
 }
