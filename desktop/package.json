@@ -83,7 +83,10 @@
     "package": "yarn build && electron-builder --win --x64",
     "package:mac": "yarn build && electron-builder --mac",
     "package:linux": "yarn build && electron-builder --linux",
-    "make": "yarn package"
+    "make": "yarn package",
+    "publish:win": "yarn build && electron-builder --win --x64 --publish always",
+    "publish:mac": "yarn build && electron-builder --mac --publish always",
+    "publish:linux": "yarn build && electron-builder --linux --publish always"
   },
   "build": {
     "appId": "com.vondehnvisuals.fivesetforge",
@@ -102,6 +105,14 @@
       {
         "from": "seed",
         "to": "seed"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "vondehnvisuals",
+        "repo": "5-set-forge",
+        "releaseType": "release"
       }
     ],
     "win": {

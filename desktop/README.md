@@ -92,13 +92,47 @@ You can back this folder up directly, OR use **Settings → Backup & Restore** i
 
 ---
 
-## 6. Updating the app later
+## 6. Updating the app later — manual or **automatic**
 
-When you (or I) make changes to the source code:
+The desktop app now ships with **auto-update via GitHub Releases**. Two paths exist:
 
-1. Pull / receive the new code into the `desktop/` folder.
-2. Re-run `yarn make`.
-3. Install the new `.exe` over the top of the old one — your IndexedDB data is preserved across installs because Electron stores it under `%APPDATA%`, not inside the app folder.
+### Manual (simple) — replace the installer yourself
+1. Re-run `yarn make`, install the new `.exe` over the old one.
+2. Your IndexedDB data is preserved (stored under `%APPDATA%`, not inside the app folder).
+
+### Automatic (recommended) — push a release, every installed copy updates itself
+This is set up but needs you to do a small one-time configuration.
+
+**One-time setup:**
+
+1. Push this project to a **public** GitHub repo, e.g. `vondehnvisuals/5-set-forge`.
+2. Open `desktop/package.json`, find `"build" → "publish"`, and confirm the `owner` and `repo` match your GitHub repo (defaults to `vondehnvisuals/5-set-forge`):
+   ```json
+   "publish": [{
+     "provider": "github",
+     "owner": "vondehnvisuals",
+     "repo": "5-set-forge",
+     "releaseType": "release"
+   }]
+   ```
+3. Create a GitHub **personal access token** with `public_repo` scope: <https://github.com/settings/tokens/new>. Copy it.
+
+**To release a new version** (whenever you have a new build to ship):
+
+```powershell
+# 1. Bump the version in package.json (e.g. 1.0.0 → 1.0.1)
+# 2. Set the GitHub token for this shell session
+$env:GH_TOKEN = "ghp_yourTokenHere"
+
+# 3. Build + upload the installer to a GitHub Release in one shot
+yarn publish:win
+```
+
+That creates a draft release on GitHub with `5-Set-Forge-Setup-1.0.1.exe` and a `latest.yml` manifest attached. **Edit the release on GitHub and click "Publish"** — the moment you do, every installed copy will, within ~5 seconds of next launch, see the update banner, download silently, and prompt to restart.
+
+**On the user side (you on your desktop)**: nothing to do — the auto-updater runs ~5 seconds after launch, downloads in the background, and shows the "Update Ready · Restart Now" banner in the bottom-right when it's safe to install. There's also a manual **Check for Updates** button in Settings → Updates.
+
+> Privacy note: the updater only contacts `https://github.com` to read public release metadata. No tracking, no telemetry.
 
 ---
 
@@ -108,6 +142,7 @@ When you (or I) make changes to the source code:
 - **Service worker / manifest** are unused inside Electron but left in `public/` for reference.
 - **CSV export** writes a file directly via the browser download API instead of fetching from a server endpoint.
 - **Backup & Restore** is new — replaces the old "deploy and sync" workflow.
+- **Auto-update banner** appears in the bottom-right when a new GitHub release is available.
 
 All other features (live session, rest timer, achievements, charts, heatmap, theme toggle, edit session, log past workout) work identically.
 

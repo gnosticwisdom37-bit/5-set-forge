@@ -3,7 +3,7 @@ import { fetchSettings, updateSettings, exportBackup, importBackup, resetAll } f
 import { EXERCISES, EXERCISE_LABEL } from "../lib/workout";
 import { toast } from "sonner";
 import ThemeToggle from "../components/ThemeToggle";
-import { Save, Volume2, Vibrate, Download, Upload, AlertTriangle } from "lucide-react";
+import { Save, Volume2, Vibrate, Download, Upload, AlertTriangle, RefreshCw } from "lucide-react";
 
 const SLOT_OPTIONS = [
   { value: "chins", label: "Chins" },
@@ -177,6 +177,33 @@ export default function Settings() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="surface p-6">
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 className="font-display text-xl tracking-wide">Updates</h2>
+            <p className="text-xs text-muted-foreground">Auto-checks on launch. You can also check manually.</p>
+          </div>
+          <RefreshCw size={18} className="text-muted-foreground mt-1 shrink-0" />
+        </div>
+        <button
+          type="button"
+          data-testid="check-updates-btn"
+          onClick={async () => {
+            if (!window.forge?.checkForUpdates) {
+              toast.info("Auto-update is only available in the packaged desktop app");
+              return;
+            }
+            const r = await window.forge.checkForUpdates();
+            if (r?.state === "dev") toast.info(r.message);
+            else if (r?.state === "ok") toast.success(`Checked. Latest known: v${r.version || "current"}`);
+            else if (r?.state === "error") toast.error(r.message || "Update check failed");
+          }}
+          className="surface inline-flex items-center gap-2 px-4 py-2.5 text-xs font-display tracking-widest uppercase hover:bg-surface-hover"
+        >
+          <RefreshCw size={14} /> Check for Updates
+        </button>
       </section>
 
       <section className="surface p-6">

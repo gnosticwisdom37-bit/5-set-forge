@@ -1,10 +1,14 @@
 // Electron main process — minimal shell that loads the React build.
+// Adds auto-update support via electron-updater (GitHub Releases).
 const { app, BrowserWindow, Menu, shell, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const { autoUpdater } = require("electron-updater");
 
 const isDev = process.env.ELECTRON_IS_DEV === "1";
 const DEV_URL = "http://localhost:3001";
+
+let mainWindow = null;
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -30,16 +34,70 @@ function createWindow() {
     win.loadFile(path.join(__dirname, "..", "build", "index.html"));
   }
 
-  // Open external links in the default browser, not inside Electron.
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: "deny" };
   });
+
+  mainWindow = win;
+  setupAutoUpdate(win);
 }
 
-// Provide bundled seed JSON to the renderer (used the first time the app runs).
+// ---------- Auto-update -----------------------------------------------------
+function send(channel, payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send(channel, payload);
+  }
+}
+
+function setupAutoUpdate(win) {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+
+  autoUpdater.on("checking-for-update", () => send("forge:update", { state: "checking" }));
+  autoUpdater.on("update-available", (info) =>
+    send("forge:update", { state: "available", version: info?.version })
+  );
+  autoUpdater.on("update-not-available", () => send("forge:update", { state: "none" }));
+  autoUpdater.on("error", (err) =>
+    send("forge:update", { state: "error", message: err ? String(err.message || err) : "Unknown error" })
+  );
+  autoUpdater.on("download-progress", (p) =>
+    send("forge:update", { state: "downloading", percent: Math.round(p.percent || 0) })
+  );
+  autoUpdater.on("update-downloaded", (info) =>
+    send("forge:update", { state: "ready", version: info?.version })
+  );
+
+  // Skip the automatic check in dev — autoUpdater requires a packaged build.
+  if (!isDev) {
+    win.webContents.once("did-finish-load", () => {
+      setTimeout(() => {
+        autoUpdater.checkForUpdates().catch(() => {
+          send("forge:update", { state: "error", message: "Update check failed (offline?)" });
+        });
+      }, 5000);
+    });
+  }
+}
+
+ipcMain.handle("forge:check-updates", async () => {
+  if (isDev) return { state: "dev", message: "Auto-update is disabled in dev mode." };
+  try {
+    const r = await autoUpdater.checkForUpdates();
+    return { state: "ok", version: r?.updateInfo?.version };
+  } catch (e) {
+    return { state: "error", message: String(e?.message || e) };
+  }
+});
+
+ipcMain.handle("forge:install-update", () => {
+  autoUpdater.quitAndInstall();
+});
+
+// Bundled seed JSON for the renderer's first run.
 ipcMain.handle("forge:get-seed", async () => {
-  // In production the seed lives in resources/seed/data.json; in dev it's in /seed/data.json.
   const candidates = [
     path.join(process.resourcesPath || "", "seed", "data.json"),
     path.join(__dirname, "..", "seed", "data.json"),
