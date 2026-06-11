@@ -110,7 +110,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "vondehnvisuals",
+        "owner": "gnosticwisdom37-bit",
         "repo": "5-set-forge",
         "releaseType": "release"
       }
