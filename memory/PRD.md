@@ -64,3 +64,17 @@ theme switching between Purple/Gold (Royal Forge) and Teal/Chocolate Brown (Iron
 - PWA installable: `manifest.json`, SVG icons (any + maskable), service worker (`/sw.js`) with network-first nav / cache-first assets / never caches `/api`. In-app install prompt banner with dismiss-persistence. Works offline once cached.
 
 **Test results:** 20/20 backend pytest cases pass; full Playwright e2e on the four new flows pass.
+
+## Update — Desktop Edition (2026-06-11)
+**Scaffolded `/app/desktop/`** — a parallel, fully-offline Electron build of the same app. The cloud version is untouched and continues to work.
+
+- **Architecture**: Pure-frontend React + IndexedDB (via Dexie); no FastAPI, no MongoDB, no servers.
+- **Data parity**: `lib/api.js` exposes the same named exports as the cloud version (`fetchSettings`, `createSession`, …) so all UI code is reused unchanged. Routing switched from `BrowserRouter` to `HashRouter` for `file://` compatibility.
+- **Seeded** with the user's live data exported from MongoDB (6 sessions, 7 achievements, current settings) into `seed/data.json`. Loaded into IndexedDB on first launch via Electron preload bridge.
+- **Electron shell**: `electron/main.js` + `preload.js`, hidden menu bar, custom dark background.
+- **electron-builder** configured for Windows NSIS + portable (.exe), Mac (.dmg), Linux (AppImage + .deb).
+- **New features unique to desktop**: full **Backup & Restore** (JSON export/import) and **Wipe All Sessions** in Settings; CSV export becomes a direct file download.
+- **Verified**: `yarn build` produces a clean 245 kB gzipped bundle, no lint errors, no broken imports.
+- **User instructions**: full README at `/app/desktop/README.md` covering install / dev / build / cross-platform / data location / troubleshooting.
+
+**Cost**: $0 forever — fully owned, no hosting.

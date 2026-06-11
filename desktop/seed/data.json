@@ -1,0 +1,192 @@
+{
+  "settings": {
+    "id": "singleton",
+    "chins_base": 5,
+    "pushups_base": 10,
+    "squats_base": 20,
+    "chins_jump": 1,
+    "pushups_jump": 2,
+    "squats_jump": 2,
+    "required_streak": 1,
+    "default_rest": 90,
+    "cycle_start_date": "2026-06-10",
+    "cycle_map": [
+      "pushups",
+      "chins",
+      "pushups",
+      "chins",
+      "pushups",
+      "chins",
+      "pushups"
+    ],
+    "theme": "royal_forge",
+    "chins_streak": 0,
+    "pushups_streak": 0,
+    "squats_streak": 0,
+    "sound_enabled": false,
+    "vibration_enabled": false
+  },
+  "sessions": [
+    {
+      "id": "e6bf37e9-be97-4057-bb65-966a54760f75",
+      "date": "2026-06-05",
+      "exercise": "chins",
+      "sets": [
+        5,
+        5,
+        2,
+        2,
+        1
+      ],
+      "total": 15,
+      "target": 5,
+      "notes": "",
+      "created_at": "2026-06-10T17:40:09.164469+00:00"
+    },
+    {
+      "id": "83958d1c-fbef-4d6e-81fe-82d15783b5b3",
+      "date": "2026-06-07",
+      "exercise": "chins",
+      "sets": [
+        5,
+        5,
+        3,
+        3,
+        1
+      ],
+      "total": 17,
+      "target": 5,
+      "notes": "",
+      "created_at": "2026-06-10T17:40:46.385911+00:00"
+    },
+    {
+      "id": "a49d6142-0c8c-43d9-b184-a89e2658452a",
+      "date": "2026-06-09",
+      "exercise": "chins",
+      "sets": [
+        5,
+        5,
+        4,
+        3,
+        2
+      ],
+      "total": 19,
+      "target": 5,
+      "notes": "",
+      "created_at": "2026-06-10T17:41:12.321863+00:00"
+    },
+    {
+      "id": "ae83c4e7-e3ff-40e1-9a56-9c7a3dea9100",
+      "date": "2026-06-04",
+      "exercise": "pushups",
+      "sets": [
+        10,
+        10,
+        10,
+        4,
+        6
+      ],
+      "total": 40,
+      "target": 10,
+      "notes": "",
+      "created_at": "2026-06-10T17:41:50.187324+00:00"
+    },
+    {
+      "id": "04d62270-d375-4835-a984-3bab15bfaaed",
+      "date": "2026-06-06",
+      "exercise": "pushups",
+      "sets": [
+        10,
+        10,
+        10,
+        4,
+        7
+      ],
+      "total": 41,
+      "target": 10,
+      "notes": "",
+      "created_at": "2026-06-10T17:42:06.562053+00:00"
+    },
+    {
+      "id": "8f9ba9ce-2efc-439f-8e51-3308bc932591",
+      "date": "2026-06-08",
+      "exercise": "pushups",
+      "sets": [
+        10,
+        10,
+        10,
+        7,
+        6
+      ],
+      "total": 43,
+      "target": 10,
+      "notes": "",
+      "created_at": "2026-06-10T17:42:24.034320+00:00"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "376342fd-a9e1-4b58-aa2f-7df4598e27f9",
+      "type": "first_workout",
+      "exercise": "chins",
+      "title": "First Strike",
+      "description": "The forge is lit. You logged your very first session.",
+      "value": 15,
+      "unlocked_at": "2026-06-10T17:40:09.165489+00:00"
+    },
+    {
+      "id": "5db2f28f-9c72-4b8f-8bc9-9664463ff59b",
+      "type": "personal_record",
+      "exercise": "chins",
+      "title": "New PR \u2014 Chins",
+      "description": "You smashed your previous best of 0 reps with 15 total reps.",
+      "value": 15,
+      "unlocked_at": "2026-06-10T17:40:09.166471+00:00"
+    },
+    {
+      "id": "58bccbd3-502f-4585-8fd0-2b0d7fe62f22",
+      "type": "personal_record",
+      "exercise": "chins",
+      "title": "New PR \u2014 Chins",
+      "description": "You smashed your previous best of 15 reps with 17 total reps.",
+      "value": 17,
+      "unlocked_at": "2026-06-10T17:40:46.387394+00:00"
+    },
+    {
+      "id": "3105e5ef-8366-4f79-b685-9f55fab91199",
+      "type": "personal_record",
+      "exercise": "chins",
+      "title": "New PR \u2014 Chins",
+      "description": "You smashed your previous best of 17 reps with 19 total reps.",
+      "value": 19,
+      "unlocked_at": "2026-06-10T17:41:12.323259+00:00"
+    },
+    {
+      "id": "1de5244f-62ec-4b29-b256-6c58f95b847f",
+      "type": "personal_record",
+      "exercise": "pushups",
+      "title": "New PR \u2014 Pushups",
+      "description": "You smashed your previous best of 0 reps with 40 total reps.",
+      "value": 40,
+      "unlocked_at": "2026-06-10T17:41:50.188736+00:00"
+    },
+    {
+      "id": "6fd2a58c-e93f-4e90-8e32-3b7545a7f886",
+      "type": "personal_record",
+      "exercise": "pushups",
+      "title": "New PR \u2014 Pushups",
+      "description": "You smashed your previous best of 40 reps with 41 total reps.",
+      "value": 41,
+      "unlocked_at": "2026-06-10T17:42:06.563530+00:00"
+    },
+    {
+      "id": "e5b6ab7f-c5b1-44f3-89d4-c77616495a6f",
+      "type": "personal_record",
+      "exercise": "pushups",
+      "title": "New PR \u2014 Pushups",
+      "description": "You smashed your previous best of 41 reps with 43 total reps.",
+      "value": 43,
+      "unlocked_at": "2026-06-10T17:42:24.035724+00:00"
+    }
+  ]
+}
