@@ -31,7 +31,9 @@ function createWindow() {
     win.loadURL(DEV_URL);
     win.webContents.openDevTools({ mode: "detach" });
   } else {
-    win.loadFile(path.join(__dirname, "..", "build", "index.html"));
+    // In production electron.js lives at build/electron.js (copied from public/)
+    // and index.html lives at build/index.html — both inside the asar at app/build/.
+    win.loadFile(path.join(__dirname, "index.html"));
   }
 
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -99,8 +101,12 @@ ipcMain.handle("forge:install-update", () => {
 // Bundled seed JSON for the renderer's first run.
 ipcMain.handle("forge:get-seed", async () => {
   const candidates = [
+    // Production: bundled by electron-builder under resources/seed/
     path.join(process.resourcesPath || "", "seed", "data.json"),
+    // Dev mode (electron public/electron.js): __dirname = <repo>/public, seed/ lives one level up.
     path.join(__dirname, "..", "seed", "data.json"),
+    // Fallback for any other launch shape.
+    path.join(process.cwd(), "seed", "data.json"),
   ];
   for (const p of candidates) {
     try {

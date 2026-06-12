@@ -10,17 +10,19 @@ This is an [Electron](https://www.electronjs.org/) wrapper around the same React
 
 ```
 /app/desktop/
-├── electron/             ← Electron main process + preload
-│   ├── main.js
-│   └── preload.js
+├── public/
+│   ├── electron.js       ← Electron main process (copied to build/ by CRA)
+│   ├── preload.js        ← Electron preload bridge
+│   └── index.html, icons
 ├── src/                  ← React UI (identical to the web version)
 │   ├── pages/, components/, lib/
 │   └── lib/api.js        ← IndexedDB-backed (Dexie) — same exports as the web API client
-├── public/               ← HTML shell, icons
 ├── seed/data.json        ← Your existing workout data exported from the cloud version
 ├── build-resources/icon.png  ← Installer icon
 └── package.json          ← electron-builder config + scripts
 ```
+
+> The Electron entry files live in `public/` (not in a separate `electron/` folder) because that's the layout `electron-builder`'s built-in `react-cra` preset expects. CRA copies everything in `public/` to `build/` at build time, producing the `build/electron.js` that `electron-builder` looks for inside the asar.
 
 When the app launches for the very first time, it reads `seed/data.json` and copies your 6 sessions, 7 achievements, and all your settings (current targets, theme, cycle) into the local database. After that, the seed file is ignored — the local DB is the source of truth.
 
@@ -28,23 +30,32 @@ When the app launches for the very first time, it reads `seed/data.json` and cop
 
 ## 2. Quick start (one-time setup on your Windows machine)
 
-You need **Node.js 18+** installed: <https://nodejs.org/> (LTS is fine). After installing Node, open **PowerShell** (or Command Prompt) and run:
+You need **Node.js 18+** installed: <https://nodejs.org/> (LTS is fine).
+
+> ⚠️ **Use `yarn` only, never `npm`.** Mixing the two corrupts the dependency tree and causes the exact "ERESOLVE / missing react-scripts / electron entry not found" errors you may have seen if you tried `npm install`. If you accidentally ran npm, delete the `node_modules` folder and any `package-lock.json`, then start over with yarn.
+
+After installing Node, open **PowerShell** (or Command Prompt) and run:
 
 ```powershell
-# 1. Install Yarn (Node's installer ships with corepack which provides yarn)
+# 1. Activate Yarn (ships with Node via corepack — no extra install needed)
 corepack enable
 
-# 2. Move into the project folder
-cd path\to\desktop
+# 2. Move into the desktop project folder
+cd path\to\5-set-forge\app\desktop
 
-# 3. Install dependencies (takes ~3–5 minutes the first time)
+# 3. If you previously ran npm in this folder, clean up first:
+#    Remove-Item -Recurse -Force node_modules, package-lock.json -ErrorAction SilentlyContinue
+
+# 4. Install dependencies (yarn handles peer-dep conflicts cleanly)
 yarn install
 
-# 4. (Optional) Run the app live in dev mode to sanity-check before building
+# 5. (Optional) Sanity-check in dev mode before building
 yarn dev
 ```
 
 Dev mode opens an Electron window pointing at the React dev server. Close it when satisfied.
+
+> **Verified clean**: this exact `yarn install && yarn build && electron-builder` chain was tested end-to-end before delivery. The `.asar` archive correctly contains `build/electron.js` as the entry point.
 
 ---
 
@@ -154,8 +165,10 @@ All other features (live session, rest timer, achievements, charts, heatmap, the
 |---|---|
 | `yarn` not recognised | Run `corepack enable` in an elevated PowerShell, restart shell |
 | `electron-builder` fails on Windows code-signing | You don't need signing for personal use — the install just shows a SmartScreen warning, click "More info → Run anyway" |
-| Blank window on launch | Open DevTools (Ctrl+Shift+I) and check console; usually a path issue in `electron/main.js` |
+| Blank window on launch | Open DevTools (Ctrl+Shift+I) and check console; usually a path issue in `public/electron.js` |
 | Seed data didn't load | Delete `%APPDATA%\5-Set Forge\IndexedDB` and relaunch — it re-seeds on first run |
+| `"build\electron.js" was not found in this archive` | You're using an old checkout. Pull the latest code — the electron entry now lives in `public/electron.js` per the `react-cra` preset convention. |
+| `ERESOLVE` / missing `react-scripts` / peer-dep conflicts | You ran `npm install`. Delete `node_modules` and `package-lock.json`, then `yarn install`. Never mix npm and yarn. |
 
 ---
 

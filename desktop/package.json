@@ -6,7 +6,7 @@
   "author": "vondehnvisuals",
   "license": "UNLICENSED",
   "private": true,
-  "main": "electron/main.js",
+  "main": "build/electron.js",
   "homepage": "./",
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -48,7 +48,7 @@
     "html-to-image": "^1.11.13",
     "input-otp": "^1.2.4",
     "lucide-react": "^0.507.0",
-    "next-themes": "^0.3.0",
+    "next-themes": "^0.4.4",
     "react": "^19.0.0",
     "react-day-picker": "8.10.1",
     "react-dom": "^19.0.0",
@@ -79,7 +79,7 @@
     "start": "cross-env BROWSER=none PORT=3001 craco start",
     "build": "craco build",
     "electron": "cross-env ELECTRON_IS_DEV=1 electron .",
-    "dev": "concurrently -k \"yarn start\" \"wait-on http://localhost:3001 && yarn electron\"",
+    "dev": "concurrently -k \"yarn start\" \"wait-on http://localhost:3001 && cross-env ELECTRON_IS_DEV=1 electron public/electron.js\"",
     "package": "yarn build && electron-builder --win --x64",
     "package:mac": "yarn build && electron-builder --mac",
     "package:linux": "yarn build && electron-builder --linux",
@@ -97,7 +97,6 @@
     },
     "files": [
       "build/**/*",
-      "electron/**/*",
       "seed/**/*",
       "package.json"
     ],
